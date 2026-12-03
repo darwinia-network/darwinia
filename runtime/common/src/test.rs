@@ -88,16 +88,29 @@ macro_rules! impl_evm_tests {
 			}
 
 			#[test]
-			fn dispatch_validator_filter_runtime_calls() {
+			fn dispatch_validator_rejects_zero_origin() {
 				ExtBuilder::default().build().execute_with(|| {
 					assert!(DarwiniaDispatchValidator::validate_before_dispatch(
-						&H160::default().into(),
+						&H160::zero().into(),
+						&RuntimeCall::System(frame_system::Call::remark { remark: Vec::new() })
+					)
+					.is_some());
+				});
+			}
+
+			#[test]
+			fn dispatch_validator_filter_runtime_calls() {
+				ExtBuilder::default().build().execute_with(|| {
+					let origin = H160::from_low_u64_be(1).into();
+
+					assert!(DarwiniaDispatchValidator::validate_before_dispatch(
+						&origin,
 						&RuntimeCall::System(frame_system::Call::remark { remark: Vec::new() })
 					)
 					.is_none());
 
 					assert!(DarwiniaDispatchValidator::validate_before_dispatch(
-						&H160::default().into(),
+						&origin,
 						// forbidden call
 						&RuntimeCall::EVM(pallet_evm::Call::call {
 							source: H160::default(),
@@ -118,23 +131,25 @@ macro_rules! impl_evm_tests {
 			#[test]
 			fn dispatch_validator_filter_dispatch_class() {
 				ExtBuilder::default().build().execute_with(|| {
+					let origin = H160::from_low_u64_be(1).into();
+
 					// Default class
 					assert!(DarwiniaDispatchValidator::validate_before_dispatch(
-						&H160::default().into(),
+						&origin,
 						&RuntimeCall::System(frame_system::Call::remark { remark: Vec::new() })
 					)
 					.is_none());
 
 					// Operational class
 					assert!(DarwiniaDispatchValidator::validate_before_dispatch(
-						&H160::default().into(),
+						&origin,
 						&RuntimeCall::System(frame_system::Call::set_heap_pages { pages: 20 })
 					)
 					.is_none());
 
 					// Mandatory class
 					assert!(DarwiniaDispatchValidator::validate_before_dispatch(
-						&H160::default().into(),
+						&origin,
 						&RuntimeCall::Timestamp(pallet_timestamp::Call::set { now: 100 })
 					)
 					.is_some());
