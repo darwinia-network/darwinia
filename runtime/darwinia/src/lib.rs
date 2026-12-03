@@ -29,6 +29,8 @@ pub mod weights;
 mod pallets;
 pub use pallets::*;
 
+mod migration;
+
 pub use darwinia_common_runtime::*;
 pub use dc_primitives::*;
 
@@ -70,6 +72,7 @@ pub type Executive = frame_executive::Executive<
 	frame_system::ChainContext<Runtime>,
 	Runtime,
 	AllPalletsWithSystem,
+	migration::CustomOnRuntimeUpgrade,
 >;
 
 /// Runtime version.
