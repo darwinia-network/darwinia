@@ -145,9 +145,15 @@ impl pallet_evm::FeeCalculator for TransactionPaymentGasPrice {
 pub struct DarwiniaDispatchValidator;
 impl DispatchValidateT<AccountId, RuntimeCall> for DarwiniaDispatchValidator {
 	fn validate_before_dispatch(
-		_origin: &AccountId,
+		origin: &AccountId,
 		call: &RuntimeCall,
 	) -> Option<fp_evm::PrecompileFailure> {
+		if H160::from(*origin).is_zero() {
+			return Some(fp_evm::PrecompileFailure::Error {
+				exit_status: ExitError::Other("Zero address cannot dispatch runtime calls".into()),
+			});
+		}
+
 		let info = call.get_dispatch_info();
 
 		if matches!(

@@ -270,7 +270,7 @@ fn first_block_of_the_new_runtime_freezes_kton() {
 	ext().execute_with(|| {
 		frame_system::LastRuntimeUpgrade::<Runtime>::put(frame_system::LastRuntimeUpgradeInfo {
 			spec_name: VERSION.spec_name,
-			spec_version: 7_0_6_0.into(),
+			spec_version: 7_0_7_0.into(),
 		});
 		darwinia_staking::CollatorCount::<Runtime>::put(17);
 		let header = Header::new(
