@@ -17,7 +17,7 @@ edition    = "2021"
 homepage   = "https://darwinia.network"
 license    = "GPL-3.0"
 repository = "https://github.com/darwinia-network/darwinia"
-version    = "7.0.7"
+version    = "7.0.8"
 
 [workspace.dependencies]
 # crates.io
